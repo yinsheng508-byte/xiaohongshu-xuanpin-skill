@@ -12,7 +12,7 @@
 /选品分析 候选清单.md
 ```
 
-也可以在没有商品数据表时，直接用 `/选品分析 关键词1、关键词2` 做单品判断。
+也可以在没有商品数据表时，直接用 `/选品分析 关键词1、关键词2` 做单品判断；已有研究报告时，可以把 Markdown 转成电脑端静态 HTML 选品机会图鉴。
 
 ## 适合谁用
 
@@ -28,6 +28,7 @@
 | `/选品研究` | 对一个大方向做深度网络调研和专业资料站调研，找值得落地的赛道/品 | `output/<日期>/选品研究_<方向>_<日期>.md` |
 | `/选品调研` | 读取小红书商品数据表，清洗、评分、筛候选 | `output/<日期>/选品候选清单_<数据来源>_<日期>.md` |
 | `/选品分析` | 对关键词或候选清单做深度判断，决定值不值得做、什么时候做 | `output/<日期>/选品分析_<关键词>_<日期>.md` 或 `选品深度分析_<来源>_<日期>.md` |
+| `转 HTML / 可视化报告` | 把 `/选品研究` Markdown 报告转成高级静态 HTML 图鉴 | `output/<日期>/html/<报告名>.html` 和 `index.html` |
 
 ## 文件结构
 
@@ -35,7 +36,11 @@
 .
 ├── SKILL.md
 ├── README.md
+├── report-html/
+│   ├── README.md
+│   └── generate_report_html.py
 └── references/
+    ├── report-html-style.md
     ├── scoring-methodology.md
     ├── xuan-pin-guifan.md
     ├── xuan-pin-research.md
@@ -46,11 +51,12 @@
 
 ### 安装到 Codex Skills
 
-把本目录复制到你的 Codex skills 目录。推荐目录名使用 `xuan-pin`：
+从 GitHub 下载并复制到你的 Codex skills 目录。推荐目录名使用 `xuan-pin`：
 
 ```bash
+git clone https://github.com/yinsheng508-byte/xiaohongshu-xuanpin-skill.git
 mkdir -p ~/.codex/skills/xuan-pin
-cp -R /path/to/电商选品skills/code/. ~/.codex/skills/xuan-pin/
+cp -R xiaohongshu-xuanpin-skill/. ~/.codex/skills/xuan-pin/
 ```
 
 确认安装成功：
@@ -67,8 +73,9 @@ ls ~/.codex/skills/xuan-pin/references/
 如果你的客户端使用 `~/.agents/skills`：
 
 ```bash
+git clone https://github.com/yinsheng508-byte/xiaohongshu-xuanpin-skill.git
 mkdir -p ~/.agents/skills/xuan-pin
-cp -R /path/to/电商选品skills/code/. ~/.agents/skills/xuan-pin/
+cp -R xiaohongshu-xuanpin-skill/. ~/.agents/skills/xuan-pin/
 ```
 
 核心要求只有一个：安装后的目录里必须直接包含 `SKILL.md` 和 `references/`。
@@ -85,11 +92,13 @@ cp -R /path/to/电商选品skills/code/. ~/.agents/skills/xuan-pin/
 
 它会做深度网络调研，并参考专业资料站、模板站、官方节点来源和市场平台线索，输出：
 
+- 研究总览
 - 值得落地的赛道/品
-- 时间节点地图
-- 专业资料站调研
+- 品与关键词总货架
+- 按赛道 / 人群 / 时间线浏览
 - 候选机会池
 - 搜索关键词包
+- 专业资料站与验证渠道
 - 信息来源与风险说明
 
 报告会保存到：
@@ -154,6 +163,35 @@ output/<日期>/选品候选清单_<数据来源>_<日期>.md
 - 现在该不该做
 - 下一步怎么验证或测品
 
+### 4. 生成 HTML 选品机会图鉴
+
+已有 `/选品研究` Markdown 报告时，可以生成电脑端优先的静态 HTML：
+
+```bash
+python3 report-html/generate_report_html.py \
+  output/2026-07-06/选品研究_7-9月虚拟资料_2026-07-06.md \
+  --out output/2026-07-06/html
+```
+
+也可以合并多份报告：
+
+```bash
+python3 report-html/generate_report_html.py \
+  output/2026-07-06/选品研究_7-9月虚拟资料_2026-07-06.md \
+  output/2026-07-06/选品研究_医护赛道资料_2026-07-06.md \
+  --out output/2026-07-06/html
+```
+
+HTML 图鉴会优先展示：
+
+- 重点品和候选品卡
+- 核心关键词和长尾关键词
+- 赛道、人群、时间窗口
+- A/B/C 机会分层
+- 来源与风险边界
+
+HTML 排版规范见 `references/report-html-style.md`。它会约束首屏标题、红色重点、产品卡密度、表格间距、禁用说明性文案和桌面端视觉 QA。
+
 ## 推荐工作流
 
 ### 没有数据时
@@ -201,11 +239,16 @@ output/<YYYY-MM-DD>/
 选品候选清单_<数据来源>_<YYYY-MM-DD>.md
 选品分析_<关键词>_<YYYY-MM-DD>.md
 选品深度分析_<来源文件名>_<YYYY-MM-DD>.md
+html/<报告名>.html
+html/index.html
 ```
 
 ## 重要原则
 
 - `/选品研究` 是深度调研，不是短摘要；要尽可能穷尽搜索和整理。
+- `/选品研究` 的第一信息层级是「品」和「关键词」；人群、赛道、时间线都服务于找品和验证。
+- `/选品研究` 不展开资料包制作教程、笔记运营方案或投流方案，下一步只指向搜索验证、`/选品调研` 或 `/选品分析`。
+- HTML 图鉴不写 Markdown/HTML 生成说明，不写“怎么使用页面”，只展示选品用户关心的品、关键词、人群、节点和风险边界。
 - `/选品调研` 依赖真实商品数据，不负责凭空判断销量。
 - `/选品分析` 用来做最终入场判断，不替代小红书实时人工复核。
 - 研究结果不等于最终选品结论，最好结合商品数据和人工搜索一起判断。
